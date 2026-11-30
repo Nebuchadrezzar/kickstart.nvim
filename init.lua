@@ -971,6 +971,8 @@ require('lazy').setup({
           inside_last = '',
         },
         n_lines = 500,
+        -- id / ad: a Python docstring's text / the whole docstring (lua/custom/docstring.lua). `gwid` re-wraps it.
+        custom_textobjects = { d = require('custom.docstring').textobject },
       }
 
       -- Add/delete/replace surroundings (brackets, quotes, etc.)
@@ -979,6 +981,18 @@ require('lazy').setup({
       -- - sd'   - [S]urround [D]elete [']quotes
       -- - sr)'  - [S]urround [R]eplace [)] [']
       require('mini.surround').setup()
+
+      -- Exchange two pieces of text: cx{motion} marks the first, cx{motion} (or `.`) on the second swaps them.
+      --  - cxiw on x, move to y, .  - `x > y` becomes `y > x`
+      --  - in Visual mode, cx exchanges the selection: viwcx, then viw]ncx swaps with the next node
+      -- Only exchange is on: the other operators' default prefixes clash with gr* (LSP), gx (open URL), gm and gs.
+      require('mini.operators').setup {
+        evaluate = { prefix = '' },
+        multiply = { prefix = '' },
+        replace = { prefix = '' },
+        sort = { prefix = '' },
+        exchange = { prefix = 'cx' },
+      }
 
       -- Simple and easy statusline.
       --  You could remove this setup call if you don't like it,

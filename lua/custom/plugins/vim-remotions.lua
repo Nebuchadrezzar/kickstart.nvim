@@ -17,6 +17,7 @@ local motions = {
   loopend = { backward = "[L", forward = "]L" },
   scope = { backward = "[s", forward = "]s" }, -- with 'spell' set: misspellings
   fold = { backward = "zk", forward = "zj" }, -- built-in; ]z/[z stay end/start of current fold
+  node = { backward = "[n", forward = "]n" }, -- built-in visual: select next/prev sibling treesitter node (via ]n ;)
 
   line = { backward = "k", forward = "j", repeat_if_count = 1, repeat_count = 1 },
   char = { backward = "h", forward = "l", repeat_if_count = 1, repeat_count = 1 },

@@ -22,6 +22,7 @@ Modes: **n** normal, **x** visual, **v** visual + select, **o** operator-pending
 - [Treesitter selection](#treesitter-selection-neovim-built-in)
 - [mini.ai](#miniai)
 - [mini.surround](#minisurround)
+- [mini.operators](#minioperators)
 - [telescope.nvim](#telescopenvim)
 - [gitsigns.nvim](#gitsignsnvim)
 - [ferret](#ferret)
@@ -156,7 +157,8 @@ Every operator below takes any text object, built-in or plugin.
 | `v` | Visual select | `vip` then `:sort` |
 | `>` / `<` | Indent / dedent | `>i{` indents a block body |
 | `=` | Reindent | `=ap` reformats a paragraph of code |
-| `gq` | Rewrap text | `gqip` reflows a comment paragraph |
+| `gw` | Rewrap text to `textwidth` (119 in Python), cursor stays put | `gwid` reflows a Python docstring |
+| `gq` | Rewrap text, or format through the LSP where one is attached | In Python, ruff's range format: it won't rewrap prose, use `gw` |
 | `gu` / `gU` / `g~` | Lower / upper / toggle case | `gUiw` uppercases a word |
 | `gc` | Toggle comment (built in since 0.10) | `gcip` comments a paragraph |
 | `"_d` | Delete without touching the yank register | `"_di(` keeps the clipboard intact |
@@ -201,7 +203,7 @@ Moves set the jumplist (`<C-o>` goes back) and repeat with `;` / `,` via vim-rem
 | `<BS>` | Shrink selection to child node | **x** |
 | `an` / `in` | Parent (outer) / child (inner) node | **x**, **o** |
 | `]n` / `[n` | Select next / prev node | **x** |
-| `]N` / `[N` | Select next / prev sibling node | **x** |
+| `]N` / `[N` | Extend selection to next / prev node | **x** |
 
 ### [mini.ai](https://github.com/nvim-mini/mini.nvim)
 
@@ -213,6 +215,7 @@ Defaults with `n_lines = 500` and the next/last modifiers off, so `cin(` / `cil"
 | `ab` / `ib` | Nearest bracket of any kind | **x**, **o** |
 | `a(` `a[` `a{` `a"` … | Built-in objects, searching up to 500 lines and across lines | **x**, **o** |
 | `at` / `it` | Tag, with forward search | **x**, **o** |
+| `ad` / `id` | Python docstring of the enclosing function, class or module / its summary and description, stopping before the first Google section (`Args:`, `Returns:` …) so `gwid` never joins section items (linewise; `lua/custom/docstring.lua`) | **x**, **o** |
 | `a?` / `i?` | Prompt for left and right delimiters | **x**, **o** |
 | `a_` `a-` `a,` … | Any punctuation as a delimiter pair | **x**, **o** |
 | `g[` / `g]` | Move to left / right edge of an object, e.g. `g[(` | **n**, **x**, **o** |
@@ -230,6 +233,16 @@ Default `s` prefix. Append `n` / `l` to act on the next / previous surrounding i
 | `sh` | Highlight surrounding | **n** |
 
 Surrounding ids: `(` `[` `{` `<` add inner spaces, `)` `]` `}` `>` don't; `q` any quote, `b` any bracket, `t` tag, `f` function call (prompts for the name), `?` custom.
+
+### [mini.operators](https://github.com/nvim-mini/mini.nvim)
+
+Only exchange is enabled; the other operators' default prefixes clash with `gr*` (LSP), `gx` (open URL), `gm` and `gs`.
+
+| Key | Description | Mode |
+| --- | --- | --- |
+| `cx` | Exchange: `cx{motion}` marks the first text, `cx{motion}` or `.` on the second swaps them. `cxiw` on `x`, move to `y`, `.`: `x > y` → `y > x` | **n** |
+| `cx` | Exchange the selection. `viwcx`, then `viw]ncx` swaps with the next node; `<C-Space><C-Space>` selects a whole operand such as `total.amount` | **x** |
+| `cxx` | Exchange the current line | **n** |
 
 ### [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim)
 
@@ -327,8 +340,9 @@ After any motion below, `;` repeats it forward and `,` backward.
 | `}` `{` / `)` `(` | Paragraph / sentence | **n**, **v** |
 | `]m` `]M` `]c` `]C` `]f` `]F` `]i` `]I` `]l` `]L` `]s` | Treesitter moves and their `[` partners | **n**, **v** |
 | `]]` `[[` `][` `[]` | Section / class (built-in) | **n**, **v** |
-| `]q` `]b` `]a` `]t` `]d` | Quickfix, buffer, argument, tag, diagnostic | **n**, **v** |
+| `]q` `]b` `]a` `]t` `]d` | Quickfix, buffer, argument list (files), tag, diagnostic | **n**, **v** |
 | `zj` / `zk` | Next / prev fold | **n**, **v** |
+| `]n` / `[n` | Next / prev treesitter node, e.g. `via` `]n` then `;` | **x** |
 | `g;` / `g,` | Change list | **n**, **v** |
 | `<C-o>` / `<C-i>` | Jump list | **n**, **v** |
 | `<C-d>` `<C-u>` `<C-f>` `<C-b>` | Half and full page scroll | **n**, **v** |
