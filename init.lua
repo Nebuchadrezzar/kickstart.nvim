@@ -384,6 +384,9 @@ require('lazy').setup({
       delay = 0,
       icons = { mappings = vim.g.have_nerd_font },
 
+      -- Draw a border around the popup so it stands out on dark themes
+      win = { border = 'rounded' },
+
       -- Document existing key chains
       spec = {
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
@@ -932,6 +935,17 @@ require('lazy').setup({
     'catppuccin/nvim',
     priority = 1000, -- Make sure to load this before all the other start plugins.
     init = function()
+      require('catppuccin').setup {
+        -- Pull colors from the active flavour's palette so they follow the theme
+        custom_highlights = function(colors)
+          return {
+            -- Accent the which-key popup border so it stands out on dark backgrounds
+            WhichKeyBorder = { fg = colors.lavender, bg = colors.mantle },
+            WhichKeyTitle = { fg = colors.lavender, bg = colors.mantle, bold = true },
+          }
+        end,
+      }
+
       -- Load the colorscheme here.
       vim.cmd.colorscheme 'catppuccin'
 

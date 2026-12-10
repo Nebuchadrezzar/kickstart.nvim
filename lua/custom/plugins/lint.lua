@@ -23,11 +23,17 @@ return {
     -- resolves `django_project.settings` relative to it, so run it there.
     local project_root = python_env.root
 
-    lint.linters.mypy.cmd = function() return python_env.venv_bin(project_root(0), 'mypy') or 'mypy' end
+    local function mypy_cmd(bufnr) return python_env.venv_bin(project_root(bufnr), 'mypy') or 'mypy' end
+    lint.linters.mypy.cmd = function() return mypy_cmd(0) end
 
     -- mypy takes a few seconds per run, so check on open and save rather than on every edit.
     local function run(bufnr)
       if vim.bo[bufnr].filetype == 'python' and vim.bo[bufnr].modifiable and vim.api.nvim_buf_get_name(bufnr) ~= '' then
+        -- A container built without the dev requirements has no mypy; nvim-lint would raise ENOENT on every buffer.
+        if vim.fn.executable(mypy_cmd(bufnr)) == 0 then
+          vim.notify_once('mypy not found: no type check on save (install requirements-dev.txt)', vim.log.levels.WARN)
+          return
+        end
         vim.api.nvim_buf_call(bufnr, function() lint.try_lint(nil, { cwd = project_root(bufnr) }) end)
       end
     end
