@@ -100,9 +100,28 @@ vim.g.have_nerd_font = true
 
 -- Make line numbers default
 vim.o.number = true
--- You can also add relative line numbers, to help with jumping.
---  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
+-- Relative numbers (with the cursor line's own number) only in the focused window in normal mode, and never in a
+-- diff, where the panes' numbers are compared. Replaces the numbers.vim plugin. A window with numbers off, such as a
+-- terminal, is left alone. The diff autocmd below turns them off when a window becomes a diff.
+vim.o.relativenumber = true
+local relative_numbers = vim.api.nvim_create_augroup('relative-numbers', { clear = true })
+local function relative_number(on)
+  return function()
+    if vim.wo.number then
+      vim.wo.relativenumber = on and not vim.wo.diff
+    end
+  end
+end
+vim.api.nvim_create_autocmd({ 'WinEnter', 'BufEnter', 'FocusGained', 'InsertLeave' }, {
+  desc = 'Relative line numbers in the focused window',
+  group = relative_numbers,
+  callback = relative_number(true),
+})
+vim.api.nvim_create_autocmd({ 'WinLeave', 'BufLeave', 'FocusLost', 'InsertEnter' }, {
+  desc = 'Absolute line numbers in other windows and in insert mode',
+  group = relative_numbers,
+  callback = relative_number(false),
+})
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -213,6 +232,28 @@ vim.opt.fillchars:append {
   foldopen = vim.fn.nr2char(0xf47c), -- Nerd Font chevron down
   foldclose = vim.fn.nr2char(0xf460), -- Nerd Font chevron right
 }
+
+-- Diffs
+--  Histogram (git diff --histogram) lines up moved and repeated lines, such as closing brackets, better.
+vim.opt.diffopt:append 'algorithm:histogram'
+--  A closed fold in a diff hides identical lines, so draw it as Vim does ("+-- 164 lines: ...---") rather than as
+--  the highlighted line above, and show real line numbers so the panes can be compared. OptionSet doesn't fire for
+--  :diffthis (which :Gvdiffsplit uses), so this follows DiffUpdated; WinEnter restores the usual style after
+--  :diffoff, which sends no DiffUpdated for the last window.
+vim.api.nvim_create_autocmd({ 'DiffUpdated', 'WinEnter' }, {
+  desc = 'Vim-style fold text and real line numbers in diff windows',
+  group = vim.api.nvim_create_augroup('diff-windows', { clear = true }),
+  callback = function()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      local diff = vim.wo[win].diff
+      vim.wo[win].foldtext = diff and 'foldtext()' or ''
+      vim.wo[win].fillchars = diff and vim.go.fillchars:gsub('fold:[^,]*', 'fold:-') or ''
+      if diff then
+        vim.wo[win].relativenumber = false
+      end
+    end
+  end,
+})
 
 vim.opt.formatoptions = vim.opt.formatoptions + 'j' -- remove comment leader when joining comment lines
 vim.opt.formatoptions = vim.opt.formatoptions + 'n' -- smart auto-indenting inside numbered lists
