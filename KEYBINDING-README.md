@@ -300,12 +300,17 @@ Buffer-local, in files tracked by git.
 
 ### [vim-slime](https://github.com/jpalardy/vim-slime)
 
-Target is tmux; cells are delimited by `# %%`.
+Target is tmux; cells are delimited by `# %%`. Default target is the last-active tmux pane (`{last}`);
+use `<leader>zc` to point a buffer at a different pane.
 
 | Key | Description | Mode |
 | --- | --- | --- |
 | `<leader>za` | Send current cell, then jump to the next | **n** |
-| `<leader>zz` | Send selection | **v** |
+| `<leader>zz` | Send current line | **n** |
+| `<leader>zp` | Send paragraph | **n** |
+| `<leader>zm` | Send motion (e.g. `<leader>zmip`) | **n** |
+| `<leader>zf` | Send whole file | **n** |
+| `<leader>zz` | Send selection | **x** |
 | `<leader>zc` | Configure target pane | **n** |
 | `<C-c><C-c>` | Send paragraph / selection (plugin default) | **n**, **x** |
 | `<C-c>v` | Configure target pane (plugin default) | **n** |
